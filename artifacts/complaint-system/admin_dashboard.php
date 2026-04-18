@@ -106,7 +106,7 @@ $complaints = $stmt->fetchAll();
 </nav>
 
 <div class="container-wide">
-    <div class="welcome-bar">
+    <div class="welcome-bar" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div>
             <div class="org-info-bar">
                 <span class="org-tag">ADMIN</span>
@@ -114,6 +114,13 @@ $complaints = $stmt->fetchAll();
             </div>
             <p style="margin-top:4px;">Welcome, <?= htmlspecialchars($adminName) ?> &mdash; <?= $memberCount ?> member<?= $memberCount != 1 ? 's' : '' ?> in your org</p>
             <p style="font-size:0.78rem;color:#666;margin-top:2px;">Org Code: <strong style="color:#e94560;font-family:monospace"><?= htmlspecialchars($org['code']) ?></strong></p>
+        </div>
+        <div>
+            <button onclick="openModal('deleteOrgModal')"
+                    class="btn btn-sm"
+                    style="background:#c0392b;color:#fff;border:none;padding:8px 18px;font-size:0.82rem;cursor:pointer;">
+                Delete Organisation
+            </button>
         </div>
     </div>
 
@@ -241,24 +248,49 @@ $complaints = $stmt->fetchAll();
 <!-- Update Status Modal -->
 <div class="modal-overlay" id="updateModal">
     <div class="modal-box" style="position:relative">
-        <h2>Update Complaint</h2>
+        <h2 style="margin-bottom:6px;">Update Complaint</h2>
+        <p style="color:#888;font-size:0.85rem;margin-bottom:20px;">Change the status and optionally add a remark visible to the user.</p>
         <form method="POST" action="update_status.php">
             <input type="hidden" name="id" id="update-id">
             <div class="form-group">
                 <label>Status</label>
-                <select name="status" id="update-status">
+                <select name="status" id="update-status" style="width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:0.95rem;background:#fafafa;">
                     <option value="pending">Pending</option>
                     <option value="in_progress">In Progress</option>
                     <option value="resolved">Resolved</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>Admin Remark</label>
-                <textarea name="remark" id="update-remark" placeholder="Add a note or response for the user..."></textarea>
+                <label>Admin Remark <span style="color:#999;font-weight:400">(optional)</span></label>
+                <textarea name="remark" id="update-remark" placeholder="Add a note or response visible to the user..." style="min-height:90px;"></textarea>
             </div>
             <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-                <button type="button" class="btn btn-secondary" onclick="closeModal('updateModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;">Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('updateModal')" style="flex:1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Org Confirmation Modal -->
+<div class="modal-overlay" id="deleteOrgModal">
+    <div class="modal-box" style="position:relative;max-width:420px;">
+        <h2 style="color:#c0392b;margin-bottom:8px;">Delete Organisation</h2>
+        <p style="color:#555;font-size:0.9rem;margin-bottom:6px;">
+            This will permanently delete <strong><?= htmlspecialchars($orgName) ?></strong> and all associated data:
+        </p>
+        <ul style="color:#555;font-size:0.88rem;margin:8px 0 20px 20px;line-height:1.8;">
+            <li>All complaints submitted under this org</li>
+            <li>All member associations (members will be unlinked)</li>
+        </ul>
+        <p style="background:#fff3f3;border:1px solid #f5c6c6;border-radius:8px;padding:10px 14px;color:#c0392b;font-size:0.85rem;font-weight:600;">
+            This action cannot be undone.
+        </p>
+        <form method="POST" action="delete_org.php" style="margin-top:20px;">
+            <input type="hidden" name="confirm" value="yes">
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn btn-sm" style="flex:1;background:#c0392b;color:#fff;padding:10px;">Yes, Delete Everything</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('deleteOrgModal')" style="flex:1;">Cancel</button>
             </div>
         </form>
     </div>
