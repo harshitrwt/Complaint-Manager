@@ -5,7 +5,8 @@ if (isset($_SESSION['user_id'])) {
 }
 require_once 'db.php';
 
-$error = '';
+$type    = in_array($_GET['type'] ?? '', ['user','admin']) ? $_GET['type'] : 'user';
+$error   = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -13,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $pass  = $_POST['password'] ?? '';
     $pass2 = $_POST['password2'] ?? '';
+    $type  = in_array($_POST['type'] ?? '', ['user','admin']) ? $_POST['type'] : 'user';
 
     if (!$name || !$email || !$pass || !$pass2) {
         $error = 'All fields are required.';
@@ -28,13 +30,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($stmt->fetch()) {
             $error = 'Email already registered.';
         } else {
+            $role = ($type === 'admin') ? 'admin' : 'user';
             $hash = password_hash($pass, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, 'user')");
-            $stmt->execute([$name, $email, $hash]);
-            $success = 'Account created! You can now log in.';
+            $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)");
+            $stmt->execute([$name, $email, $hash, $role]);
+            $newId = $pdo->lastInsertId();
+
+            // Auto-login
+            $_SESSION['user_id']   = $newId;
+            $_SESSION['user_name'] = $name;
+            $_SESSION['role']      = $role;
+            $_SESSION['org_id']    = null;
+
+            if ($role === 'admin') {
+                header('Location: create_org.php');
+            } else {
+                header('Location: join_org.php');
+            }
+            exit;
         }
     }
 }
+
+$isAdmin = ($type === 'admin');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,17 +64,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <div class="auth-wrap">
     <div class="auth-box">
+        <div style="text-align:center;margin-bottom:20px;">
+            <a href="welcome.php" style="color:#999;font-size:0.82rem;text-decoration:none;">← Back to Welcome</a>
+        </div>
+
+        <?php if ($isAdmin): ?>
+            <div style="text-align:center;margin-bottom:8px;">
+                <span style="background:#ffeaea;color:#e94560;padding:4px 14px;border-radius:20px;font-size:0.8rem;font-weight:700;">ADMIN</span>
+            </div>
+        <?php else: ?>
+            <div style="text-align:center;margin-bottom:8px;">
+                <span style="background:#e8f4fd;color:#3498db;padding:4px 14px;border-radius:20px;font-size:0.8rem;font-weight:700;">USER</span>
+            </div>
+        <?php endif; ?>
+
         <h1>Create Account</h1>
-        <p class="subtitle">Join ComplaintMS to submit and track complaints</p>
+        <p class="subtitle"><?= $isAdmin ? 'Register to set up your organisation' : 'Join ComplaintMS to track your complaints' ?></p>
 
         <?php if ($error): ?>
             <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
-        <?php if ($success): ?>
-            <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
-        <?php endif; ?>
 
         <form method="POST">
+            <input type="hidden" name="type" value="<?= $type ?>">
             <div class="form-group">
                 <label>Full Name</label>
                 <input type="text" name="name" value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" placeholder="Your full name" required>
@@ -73,9 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label>Confirm Password</label>
                 <input type="password" name="password2" placeholder="Repeat password" required>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%">Register</button>
+            <button type="submit" class="btn" style="width:100%;<?= $isAdmin ? 'background:#e94560;color:#fff;' : 'background:#3498db;color:#fff;' ?>">
+                <?= $isAdmin ? 'Register & Create Organisation' : 'Register & Join an Organisation' ?>
+            </button>
         </form>
-        <div class="bottom-link">Already have an account? <a href="login.php">Sign In</a></div>
+        <div class="bottom-link">Already have an account? <a href="login.php?type=<?= $type ?>">Sign In</a></div>
     </div>
 </div>
 <script src="assets/app.js"></script>

@@ -300,30 +300,26 @@ tbody td {
 .stat-card {
     background: #fff;
     border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    padding: 26px 20px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
     text-align: center;
-    border-top: 4px solid #e94560;
+    border: 1px solid #ebebeb;
 }
 
-.stat-card.blue { border-top-color: #3498db; }
-.stat-card.green { border-top-color: #27ae60; }
-.stat-card.orange { border-top-color: #e67e22; }
-.stat-card.red { border-top-color: #e74c3c; }
-
 .stat-number {
-    font-size: 2.2rem;
+    font-size: 2.4rem;
     font-weight: 800;
     color: #1a1a2e;
     line-height: 1;
+    margin-bottom: 8px;
 }
 
 .stat-label {
-    font-size: 0.82rem;
-    color: #888;
-    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #aaa;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.8px;
+    font-weight: 600;
 }
 
 /* WELCOME BAR */

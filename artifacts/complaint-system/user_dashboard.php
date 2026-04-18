@@ -1,31 +1,43 @@
 <?php
 session_start();
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'user') {
-    header('Location: login.php'); exit;
+    header('Location: login.php?type=user'); exit;
 }
 require_once 'db.php';
 
 $userId = $_SESSION['user_id'];
 $userName = $_SESSION['user_name'];
 
+// Ensure user has an org
+$stUser = $pdo->prepare("SELECT org_id FROM users WHERE id = ?");
+$stUser->execute([$userId]);
+$u = $stUser->fetch();
+if (!$u || !$u['org_id']) {
+    header('Location: join_org.php'); exit;
+}
+$orgId = $u['org_id'];
+$_SESSION['org_id'] = $orgId;
+
+// Get org name
+$stOrg = $pdo->prepare("SELECT name FROM organizations WHERE id = ?");
+$stOrg->execute([$orgId]);
+$org = $stOrg->fetch();
+$orgName = $org['name'] ?? '';
+
 // Stats
 $stmtAll = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ?");
-$stmtAll->execute([$userId]);
-$total = $stmtAll->fetchColumn();
+$stmtAll->execute([$userId]); $total = $stmtAll->fetchColumn();
 
-$stmtPending = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ? AND status = 'pending'");
-$stmtPending->execute([$userId]);
-$pending = $stmtPending->fetchColumn();
+$stmtPending = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ? AND status='pending'");
+$stmtPending->execute([$userId]); $pending = $stmtPending->fetchColumn();
 
-$stmtProgress = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ? AND status = 'in_progress'");
-$stmtProgress->execute([$userId]);
-$inProgress = $stmtProgress->fetchColumn();
+$stmtProgress = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ? AND status='in_progress'");
+$stmtProgress->execute([$userId]); $inProgress = $stmtProgress->fetchColumn();
 
-$stmtResolved = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ? AND status = 'resolved'");
-$stmtResolved->execute([$userId]);
-$resolved = $stmtResolved->fetchColumn();
+$stmtResolved = $pdo->prepare("SELECT COUNT(*) FROM complaints WHERE user_id = ? AND status='resolved'");
+$stmtResolved->execute([$userId]); $resolved = $stmtResolved->fetchColumn();
 
-// Complaints list
+// Complaints
 $stmt = $pdo->prepare("
     SELECT c.*, cat.name AS category_name
     FROM complaints c
@@ -47,6 +59,7 @@ $complaints = $stmt->fetchAll();
 <nav>
     <a href="user_dashboard.php" class="brand">ComplaintMS</a>
     <div class="nav-links">
+        <span style="color:#888;font-size:0.82rem;padding:8px 4px;"><?= htmlspecialchars($orgName) ?></span>
         <a href="user_dashboard.php">Dashboard</a>
         <a href="submit_complaint.php" class="btn-nav">+ New Complaint</a>
         <a href="logout.php">Logout</a>
@@ -57,26 +70,26 @@ $complaints = $stmt->fetchAll();
     <div class="welcome-bar">
         <div>
             <h2>Welcome back, <?= htmlspecialchars($userName) ?></h2>
-            <p>Here's a summary of your complaints</p>
+            <p>Organisation: <?= htmlspecialchars($orgName) ?></p>
         </div>
         <a href="submit_complaint.php" class="btn btn-primary">Submit New Complaint</a>
     </div>
 
     <div class="stats-grid">
-        <div class="stat-card blue">
+        <div class="stat-card">
             <div class="stat-number"><?= $total ?></div>
-            <div class="stat-label">Total Complaints</div>
+            <div class="stat-label">Total</div>
         </div>
-        <div class="stat-card red">
-            <div class="stat-number"><?= $pending ?></div>
+        <div class="stat-card">
+            <div class="stat-number" style="color:#c0392b"><?= $pending ?></div>
             <div class="stat-label">Pending</div>
         </div>
-        <div class="stat-card orange">
-            <div class="stat-number"><?= $inProgress ?></div>
+        <div class="stat-card">
+            <div class="stat-number" style="color:#d68910"><?= $inProgress ?></div>
             <div class="stat-label">In Progress</div>
         </div>
-        <div class="stat-card green">
-            <div class="stat-number"><?= $resolved ?></div>
+        <div class="stat-card">
+            <div class="stat-number" style="color:#1e8449"><?= $resolved ?></div>
             <div class="stat-label">Resolved</div>
         </div>
     </div>
@@ -125,7 +138,7 @@ $complaints = $stmt->fetchAll();
                             <?php if ($c['remark']): ?>
                                 <div class="remark-box"><?= htmlspecialchars($c['remark']) ?></div>
                             <?php else: ?>
-                                <span class="text-muted">No remark yet</span>
+                                <span class="text-muted">—</span>
                             <?php endif; ?>
                         </td>
                         <td class="text-muted"><?= date('M j, Y', strtotime($c['created_at'])) ?></td>
