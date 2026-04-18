@@ -1,0 +1,98 @@
+Build a complete web-based Complaint Management System using PHP, MySQL, HTML, CSS, and JavaScript. Do NOT use React, Node.js, or any frontend frameworks. Use plain PHP for backend and MySQL for database.
+
+Project Requirements:
+
+1. Authentication System:
+
+* Create user registration and login system.
+* Store users in MySQL database.
+* Fields: id, name, email, password (hashed), role (user/admin).
+* Use PHP sessions for authentication.
+* Separate login for admin and normal users.
+
+2. User Features:
+
+* After login, user lands on a dashboard.
+* User can submit a complaint with:
+
+  * title
+  * description
+  * category (dropdown)
+  * priority (low, medium, high)
+  * optional image upload
+* Complaint should be stored in database with default status = "pending".
+* User can view all their complaints in a table.
+* Show status labels: Pending, In Progress, Resolved.
+* Show admin remarks if available.
+
+3. Admin Features:
+
+* Admin dashboard showing ALL complaints.
+* Table view with:
+
+  * user name
+  * title
+  * category
+  * priority
+  * status
+  * date
+* Admin can:
+
+  * update complaint status (pending, in progress, resolved)
+  * add remarks
+* Admin changes should reflect in user dashboard.
+
+4. Database Schema:
+   Create MySQL schema with:
+
+* users (id, name, email, password, role)
+* complaints (id, user_id, title, description, category, priority, image, status, remark, created_at)
+* categories (id, name)
+
+5. Backend:
+
+* Use PHP (mysqli or PDO) for database connection.
+* Create db.php for connection reuse.
+* Use prepared statements for security.
+* Handle file uploads in an /uploads folder.
+
+6. Frontend:
+
+* Use plain HTML, CSS, JS.
+* Clean UI with forms and tables.
+* Basic styling only (no frameworks like Bootstrap).
+
+7. File Structure:
+
+* index.php (home or redirect)
+* register.php
+* login.php
+* logout.php
+* user_dashboard.php
+* admin_dashboard.php
+* submit_complaint.php
+* update_status.php
+* db.php
+* assets/style.css
+* assets/app.js
+* uploads/ folder
+
+8. Behavior:
+
+* After login, redirect based on role:
+
+  * user → user_dashboard.php
+  * admin → admin_dashboard.php
+* Status badge:
+
+  * pending (red)
+  * in progress (orange)
+  * resolved (green)
+
+9. Output:
+
+* Generate complete working code for all files.
+* Include SQL schema (schema.sql).
+* Ensure project can run on a basic PHP server or shared hosting.
+
+Make the project simple, clean, and functional. Focus on correctness over styling.

@@ -1,0 +1,14 @@
+kind = "web"
+  previewPath = "/"
+  title = "Complaint Management System"
+  version = "1.0.0"
+
+  [[services]]
+  localPort = 3000
+  name = "web"
+  paths = ["/"]
+
+  [services.development]
+  run = "bash artifacts/complaint-system/start.sh"
+  waitForPort = 3000
+  

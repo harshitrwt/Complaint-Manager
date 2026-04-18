@@ -25,3 +25,27 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Complaint Management System (`artifacts/complaint-system/`)
+
+- Pure PHP 8.2 + MySQL 8.0 app — no Node/React/frameworks
+- Served via PHP built-in server on port 3000
+- MySQL runs on port 3307 with socket at `/tmp/mysql_complaint.sock`
+- MySQL data dir: `/home/runner/mysql-data`
+- Start script: `artifacts/complaint-system/start.sh`
+- Demo admin: `admin@example.com` / `password`
+
+**Files:**
+- `db.php` — PDO database connection
+- `schema.sql` — DB schema + seed data
+- `index.php` — redirect by role
+- `login.php` / `register.php` / `logout.php` — auth
+- `user_dashboard.php` — user complaint list + stats
+- `submit_complaint.php` — submit new complaint with image upload
+- `admin_dashboard.php` — admin view with filters and update modal
+- `update_status.php` — admin POST to update status/remark
+- `assets/style.css` — all styles
+- `assets/app.js` — modal helpers, image preview
+- `uploads/` — uploaded complaint images
