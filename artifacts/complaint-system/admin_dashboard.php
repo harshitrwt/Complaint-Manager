@@ -233,7 +233,7 @@ $complaints = $stmt->fetchAll();
                             <?php endif; ?>
                         </td>
                         <td>
-                            <button onclick="openUpdateModal(<?= $c['id'] ?>, '<?= $c['status'] ?>', <?= json_encode($c['remark'] ?? '') ?>)"
+                            <button onclick="openUpdateModal(<?= $c['id'] ?>, '<?= $c['status'] ?>', <?= htmlspecialchars(json_encode($c['remark'] ?? ''), ENT_QUOTES) ?>)"
                                     class="btn btn-primary btn-sm">Update</button>
                         </td>
                     </tr>
